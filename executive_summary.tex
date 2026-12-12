@@ -222,7 +222,14 @@ V2M-bench & 300             & $\sim$9 hours       & Evaluation \\
 \end{tabular}
 \end{center}
 
-The dataset covers various genres such movie trailers, dramas, documentaries, comedies and vlogs. Finally, V2M-bench contains 300 pairs reviewed by human experts, providing a reliable benchmark to evaluate the quality and relevance of generated music.
+The dataset covers various genres such movie trailers, dramas, documentaries, comedies and vlogs. The figure below shows the distribution of video categories in V2M.
+
+\begin{center}
+  \includegraphics[width=0.95\textwidth]{v2m_genres.png}\\[0.35em]
+  {\small\color{muted} Distribution of video genres in the V2M dataset.}
+\end{center}
+
+Finally, V2M-bench contains 300 pairs reviewed by human experts, providing a reliable benchmark to evaluate the quality and relevance of generated music.
 
 \subsection{VidMuse Architecture}
 
@@ -269,7 +276,6 @@ VidMuse presents a great approach to automatic music generation from video conte
 VidMuse gives promising results, but it still has some limitations. One issue is that EnCodec may cause some loss of audio quality during compression and reconstruction. Another limitation is that users have little control over the generated music. For example they can't give instructions to choose a specific genre, instrument or mood, such as asking for a cinematic soundtrack with piano and strings. We can imagine that authors could improve the audio codec and add text instructions so users can have more control over the music generated.
 
 % ---------- Publication and Sources ----------
-\newpage
 \section{Publication and Sources}
 
 \begin{itemize}
