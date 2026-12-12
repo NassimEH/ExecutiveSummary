@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+
+% Encoding & typography
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Layout — marges et en-tête homogènes
+\usepackage[
+  top=2.4cm,
+  bottom=2.0cm,
+  left=2.5cm,
+  right=2.5cm,
+  headheight=38pt,
+  headsep=8pt,
+  footskip=28pt
+]{geometry}
+
+\usepackage{graphicx}
+
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+% Évite de couper un paragraphe en laissant une ligne seule
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+
+% Évite les titres orphelins en bas de page
+\usepackage{needspace}
+
+% Espacements de listes standardisés
+\usepackage{enumitem}
+\setlist{
+  leftmargin=1.5em,
+  itemsep=0.1em,
+  parsep=0pt,
+  topsep=0.3em,
+  partopsep=0pt
+}
+\setlist[enumerate]{
+  leftmargin=1.8em,
+  itemsep=0.35em,
+  topsep=0.4em
+}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{array}
+
+% Links & colours — noir dominant
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{111111}
+\definecolor{muted}{HTML}{555555}
+
+% Définition en note de bas de page (marque *)
+\renewcommand{\footnoterule}{}% pas de barre au-dessus de la note
+\newcommand{\termdef}[1]{%
+  {\renewcommand{\thefootnote}{*}\footnote{\textit{#1}}}%
+}
+
+% Sections — espacement uniforme avant / après
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Needspace{3\baselineskip}\large\bfseries\color{ink}}
+  {\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.0em}{0.4em}
+\titleformat{\subsection}
+  {\Needspace{5\baselineskip}\normalsize\bfseries\color{ink}}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.75em}{0.3em}
+\titleformat{\subsubsection}
+  {\Needspace{7\baselineskip}\normalsize\bfseries\color{ink}}
+  {}{0em}{}
+\titlespacing*{\subsubsection}{0pt}{0.6em}{0.25em}
+
+% Header / footer — logo TSP + titre
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\color{ink}\hrule height \headrulewidth width \headwidth}
+\renewcommand{\footrulewidth}{0.25pt}
+\renewcommand{\footrule}{\color{ink}\hrule height \footrulewidth width \headwidth \vspace{2pt}}
+\fancyhead[L]{\raisebox{-0.55\height}{\includegraphics[height=1.1cm]{image.png}}}
+\fancyhead[R]{\footnotesize\color{muted}VidMuse}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage\ / \pageref{LastPage}}
+
+\begin{document}
+
+% ---------- Title block ----------
+\begin{center}
+  {\LARGE\bfseries\color{ink} Executive Summary}\\[0.15em]
+  {\large\color{ink} VidMuse: Generating Video-Conditioned Music}\\[0.2em]
+  {\normalsize\color{ink} Nassim El Haddad \quad\textperiodcentered\quad Rebecca Ringuet}\\[0.1em]
+  {\small\color{muted} Télécom SudParis}
+\end{center}
+
+\vspace{0.2em}
+\noindent\textcolor{ink}{\rule{\textwidth}{0.6pt}}
+\vspace{0.1em}
+
+% ---------- Table of Contents ----------
+\setcounter{tocdepth}{2}
+\makeatletter
+\renewcommand*\l@section[2]{%
+  \addvspace{0.28em}%
+  \@dottedtocline{1}{0em}{1.5em}{\bfseries #1}{#2}%
+}
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.4em}{2.1em}}
+\makeatother
+{
+  \color{ink}
+  \footnotesize
+  \setlength{\parskip}{0pt}
+  \setlength{\baselineskip}{11.8pt}
+  \noindent{\normalsize\bfseries Contents}\par\vspace{0.35em}
+  \makeatletter\@starttoc{toc}\makeatother
+}
+\vspace{0.2em}
+\noindent\textcolor{ink}{\rule{\textwidth}{0.6pt}}
+
+% ---------- 1. Introduction ----------
+\section{Introduction}
+
+{\setstretch{1.1}\setlength{\parskip}{0.28em}%
+The paper that we chose is called \textit{VidMuse} and it explores how to automatically generate background music directly from a video, without asking for any text descriptions, MIDI\termdef{MIDI: A MIDI file (Musical Instrument Digital Interface) is a digital file that stores musical instructions, such as notes, rhythms, tempo and instruments, rather than actual audio. It tells a computer or synthesizer how to play music.} files or already existing music tracks. The main idea in fact is to create music that naturally matches what is happening in a video, both in terms of its visual content on the screen and its general atmosphere.
+
+This is a really challenging task because a good soundtrack needs to reflect several aspects of a video. For instance, it should take into account the actions that are happening on the screen, the rhythm of the scenes, the emotions that are depicted and the overall mood of the content. Creating this kind of soundtrack manually can take a lot of time and usually requires talented musicians, which is not always possible for content creators, filmmakers and video producers.
+
+Numerous previous approaches have tried to solve this problem, but they often had some limitations. Some methods focused on specific types of videos, such as dance performances, which obviously do not represent the majority of existing videos. Others relied on generating MIDI files, which are much less expressive than real audio, especially when it comes to live recordings, or used text descriptions as an intermediate step before generating music.
+
+To address these limitations, the authors of this paper introduce \textit{VidMuse}, an end-to-end system that generates music directly from visual information extracted from a video. Their work makes two main contributions: a large-scale video--music dataset called V2M and a new architecture designed to understand both the local details and the overall context of an entire video.
+}
+
+% ---------- 2. Authors ----------
+\newpage
+\section{Authors}
+
+The paper was written by:
+\begin{itemize}
+  \item Zeyue Tian
+  \item Zhaoyang Liu
+  \item Ruibin Yuan
+  \item Jiahao Pan
+  \item Qifeng Liu
+  \item Xu Tan
+  \item Qifeng Chen
+  \item Wei Xue
+  \item Yike Guo
+\end{itemize}
+
+Zeyue Tian and Zhaoyang Liu contributed equally to the work. Qifeng Chen and Wei Xue are the corresponding authors. The research was mainly done at the Hong Kong University of Science and Technology (HKUST), with an additional contribution from Microsoft Research Asia.
+
+% ---------- 3. Key Advances ----------
+\section{Key Advances}
+
+The authors' main advances are the release of a large-scale video--music dataset (V2M) and a model that generates music directly from video while combining local visual events with the overall atmosphere of the content. The experimental results below show how these contributions improve over previous methods.
+
+\subsection{Experimental Results and Evaluation}
+
+The authors evaluate VidMuse using different metrics and human listening tests. The goal is to measure both the quality of the generated music and how well it matches the video.
+
+\subsubsection{Objective Evaluation}
+
+Several metrics are used to compare VidMuse with existing methods. FAD and FD measure the similarity between generated and reference audio for example, while KL Divergence compares their probability distributions. Density and Coverage are used to evaluate music quality and diversity. The authors also use ImageBind to measure how well the generated music matches the visual content.
+
+In addition, rhythm and beat synchronization are evaluated using datasets such as AIST++, LORIS and TikTok.
+
+\subsubsection{Human Evaluation}
+
+The authors also conduct a user study involving 40 participants and 600 video--music pairs. Participants evaluate the generated soundtracks based on four aspects: audio quality, video--music alignment, musicality and overall quality. This helps assess how natural and enjoyable the music is, as well as how well it fits the video.
+
+\subsubsection{Comparison with Existing Methods}
+
+VidMuse is compared with several existing approaches, including CMT, Video2Music, Caption2Music, VM-NET and M\textsuperscript{2}UGen. According to the experimental results, VidMuse achieves better global performance. This shows that combining local and global visual information, while generating audio directly, can improve the quality and relevance of the generated music.
+
+% ---------- 4. Applications ----------
+\section{Applications}
+
+VidMuse could be useful in many situations, especially for video creators, filmmakers and advertisers. For instance, YouTubers, TikTok users and vloggers could use it to automatically create music for their videos instead of spending time looking for the good tracks or editing music themselves. It could also help filmmakers create soundtracks for short films, scenes or trailers. In the same way, companies could use it to generate music for their advertisements based on the mood they want to express.
+
+% ---------- Technical Core ----------
+\section{Technical Core}
+
+This section details \textit{how} the authors built VidMuse: the dataset construction pipeline, the model architecture, and the training and inference procedure.
+
+\subsection{V2M Dataset}
+
+Firstly, one of the main contributions of this research is the creation of V2M, a large dataset designed to train and evaluate video-to-music generation models. Previous datasets were often limited in size and diversity, making it difficult to generate suitable music for different video genres and types.
+
+To solve this problem, the authors collected videos mainly from YouTube, using resources such as IMDb (Internet Movie Database) metadata for movie trailers, HIMV-200K and YouTube-8M.
+
+They then developed a four-step filtering pipeline:
+
+\begin{enumerate}
+  \item \textbf{Coarse filtering~:} Removing unsuitable videos, such as the one with missing audio or video, inappropriate content or irrelevant categories like news and interviews.
+  \item \textbf{Fine-grained filtering~:} Using PANNs (Pretrained Audio Neural Networks), a model for audio event recognition, to detect music segments and remove videos that are too static.
+  \item \textbf{Music source separation~:} Reducing vocals and isolating instrumental music from the original audio.
+  \item \textbf{Audio-visual alignment~:} Using ImageBind, a multimodal AI model developed by Meta, to measure how well the music matches the visual content.
+\end{enumerate}
+
+\Needspace{10\baselineskip}
+The final dataset is divided into three subsets:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Dataset & Number of pairs & Duration & Purpose \\
+\midrule
+V2M-360K  & $\sim$360{,}000 & $\sim$18{,}000 hours & Pre-training \\
+V2M-20K   & $\sim$20{,}000  & $\sim$600 hours     & Fine-tuning \\
+V2M-bench & 300             & $\sim$9 hours       & Evaluation \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The dataset covers various genres such movie trailers, dramas, documentaries, comedies and vlogs. Finally, V2M-bench contains 300 pairs reviewed by human experts, providing a reliable benchmark to evaluate the quality and relevance of generated music.
+
+\subsection{VidMuse Architecture}
+
+Secondly, the second major contribution of this paper is the VidMuse model by itself. Its main goal is to understand a video at two levels: local information, such as movements and scene changes, and global information, for the overall atmosphere and emotions.
+
+Focusing only on individual scenes could produce music that does not match the whole video. On the other hand, looking only at the overall context could make the model miss important details. To solve this problem, VidMuse uses three main components which are described here:
+
+\subsubsection{Visual Encoder}
+
+This first component is the Visual Encoder, which extracts information from video frames. The authors use CLIP (Contrastive Language--Image Pre-training) with a ViT-B (Vision Transformer Base) backbone. CLIP converts images into numerical representations, called visual features, that describe their content. These features help the model understand what is happening in the video.
+
+\subsubsection{Long-Short-Term Visual Module (LSTV-Module)}
+
+The second component is the LSTV-Module, and this is one of the key parts of VidMuse. It combines short-term and long-term visual information through two branches.
+
+\begin{itemize}
+  \item \textbf{Short-term branch~:} It processes a 30-second segment sampled at 2 frames per second. This helps capture local details such as movements and scene changes, allowing the music to follow the action.
+  \item \textbf{Long-term branch~:} It uniformly samples 32 frames across the entire video to understand its general atmosphere and context. This helps keep the music consistent with the overall video.
+\end{itemize}
+
+Then, the two branches are combined using cross-attention (LST-Fusion). Short-term features act as queries ($Q$), while long-term features provide keys ($K$) and values ($V$). This allows the model to combine local details with the overall context when generating music.
+
+\subsubsection{Music Token Decoder and Audio Codec}
+
+Once the visual information has been processed, VidMuse generates music using an autoregressive Transformer decoder based on the pre-trained MusicGen architecture. Instead of generating audio directly, it predicts discrete music tokens one at a time using a next-token prediction approach. During training, a cross-entropy loss measures the difference between predicted and reference tokens.
+
+The authors use EnCodec to convert audio into discrete tokens during training and decode the generated tokens back into audio. The final output is a 32\,kHz mono audio track. This allows VidMuse to generate music directly from visual information without relying on intermediate formats such as MIDI or text.
+
+\subsection{Training and Inference}
+
+The authors train VidMuse in two steps: pre-training and fine-tuning. On the one hand, for pre-training, they use the V2M-360K dataset (the widest one), which contains around 360{,}000 video--music pairs. The model is trained for 56{,}000 steps using 64 NVIDIA H800 GPUs.
+
+On the other hand, for fine-tuning, they use the smaller V2M-20K dataset, which contains more carefully selected examples. This stage lasts 8{,}000 steps and uses 32 NVIDIA H800 GPUs to improve music quality and alignment with the videos.
+
+Finally, during inference, VidMuse uses a sliding-window approach, processing videos in 30-second segments with a 0.5-second overlap between consecutive segments. This allows it to generate music for longer videos while maintaining soundtrack consistency.
+
+% ---------- Conclusion ----------
+\section{Conclusion}
+
+VidMuse presents a great approach to automatic music generation from video content. By combining the V2M dataset with an architecture that understands both local visual events and the overall context of a video, the authors show that music can be generated to better match visual content. Its main contributions are the V2M dataset, the LSTV-Module and the direct generation of audio tokens using a Transformer decoder based on MusicGen. The results show that combining short-term and long-term visual information can improve music generation compared with existing methods. Human evaluations also confirm the quality and relevance of the generated soundtracks.
+
+\subsection{Limitations and Future Work}
+
+VidMuse gives promising results, but it still has some limitations. One issue is that EnCodec may cause some loss of audio quality during compression and reconstruction. Another limitation is that users have little control over the generated music. For example they can't give instructions to choose a specific genre, instrument or mood, such as asking for a cinematic soundtrack with piano and strings. We can imagine that authors could improve the audio codec and add text instructions so users can have more control over the music generated.
+
+% ---------- Publication and Sources ----------
+\newpage
+\section{Publication and Sources}
+
+\begin{itemize}
+  \item \textbf{Publication~:} CVPR 2025 (one of the major international conferences in computer vision).
+  \item \textbf{Research institution~:} Hong Kong University of Science and Technology (HKUST), in collaboration with Microsoft Research Asia.
+  \item \textbf{Official project website~:} \href{https://vidmuse.github.io/}{https://vidmuse.github.io/}
+  \item \textbf{Main technologies~:} CLIP, ViT-B, ImageBind, PANNs, MusicGen, Transformer, EnCodec.
+  \item \textbf{Main contribution~:} V2M dataset and the VidMuse video-to-music generation architecture.
+\end{itemize}
+
+\end{document}
